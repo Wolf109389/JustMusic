@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:JustMusic.ViewModels"
+             xmlns:models="clr-namespace:JustMusic.Models"
+             x:Class="JustMusic.Views.ServerMusicPage"
+             x:Name="ThisPage"
+             x:DataType="vm:ServerMusicViewModel"
+             Title="Хмарний каталог">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <!-- Фільтри -->
+        <HorizontalStackLayout Grid.Row="0" Spacing="8" Padding="12" HorizontalOptions="Center">
+            <Button Text="Всі треки" Command="{Binding LoadAllTracksCommand}" 
+                    BackgroundColor="#2A2A2A" TextColor="White" CornerRadius="8" FontSize="12"/>
+            <Button Text="Альбом 1 (M:1)" Command="{Binding LoadAlbumTracksCommand}" 
+                    BackgroundColor="#2A2A2A" TextColor="White" CornerRadius="8" FontSize="12"/>
+            <Button Text="Плейліст 1 (M:M)" Command="{Binding LoadPlaylistTracksCommand}" 
+                    BackgroundColor="#2A2A2A" TextColor="White" CornerRadius="8" FontSize="12"/>
+        </HorizontalStackLayout>
+
+        <!-- Індикатор завантаження -->
+        <ActivityIndicator Grid.Row="1" 
+                           IsRunning="{Binding IsLoading}" 
+                           IsVisible="{Binding IsLoading}" 
+                           Color="#00E676" 
+                           Margin="0,5" />
+
+        <!-- Список треків -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding ServerTracks}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BackendTrackDto">
+                    <Border Stroke="#242424" StrokeThickness="1" Margin="10,4" Padding="10" BackgroundColor="#1E1E1E">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                <Label Text="{Binding Title}" TextColor="White" FontAttributes="Bold" FontSize="15"/>
+                                <Label Text="{Binding Duration, StringFormat='Тривалість: {0} с.'}" TextColor="#888888" FontSize="12"/>
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="1" Text="▶" BackgroundColor="#00E676" TextColor="Black" 
+                                    CornerRadius="20" WidthRequest="40" HeightRequest="40"
+                                    BindingContext="{Binding Source={x:Reference ThisPage}, Path=BindingContext}"
+                                    Command="{Binding StreamTrackCommand}"
+                                    CommandParameter="{Binding .}"/>
+
+                            <Button Grid.Column="2" Text="⬇" BackgroundColor="#2A2A2A" TextColor="White" 
+                                    CornerRadius="20" WidthRequest="40" HeightRequest="40"
+                                    BindingContext="{Binding Source={x:Reference ThisPage}, Path=BindingContext}"
+                                    Command="{Binding DownloadTrackCommand}"
+                                    CommandParameter="{Binding .}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

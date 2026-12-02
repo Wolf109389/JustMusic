@@ -3,13 +3,25 @@
     x:Class="JustMusic.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:JustMusic"
     xmlns:views="clr-namespace:JustMusic.Views"
-    Title="JustMusic">
+    Shell.FlyoutBehavior="Disabled">
 
-    <ShellContent
-        Title="Play List"
-        ContentTemplate="{DataTemplate views:PlayListPage}"
-        Route="PlayListPage" />
+    <TabBar>
+        <!-- Перша вкладка: Локальний плейліст -->
+        <Tab Title="Плейліст">
+            <ShellContent
+                Title="Плейліст"
+                ContentTemplate="{DataTemplate views:PlayListPage}"
+                Route="PlayListPage" />
+        </Tab>
+
+        <!-- Друга вкладка: Сервер/Хмара -->
+        <Tab Title="Сервер">
+            <ShellContent
+                Title="Сервер"
+                ContentTemplate="{DataTemplate views:ServerMusicPage}"
+                Route="ServerMusicPage" />
+        </Tab>
+    </TabBar>
 
 </Shell>

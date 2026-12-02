@@ -1,63 +1,55 @@
-﻿using JustMusic.Models;
+﻿using JustMusic.Data;
+using JustMusic.Models;
 using System.Diagnostics;
 
 namespace JustMusic.Services;
+
 public class MusicLibraryService
-{
-    private readonly string _musicFolder;
+{    
+    private readonly AppData _appData;
+    private readonly IExternalMusicService _externalMusicService;
 
-    public List<Song> Songs { get; private set; } = [];
-
-    public MusicLibraryService()
+    public MusicLibraryService(AppData appData, IExternalMusicService externalMusicService)
     {
-        _musicFolder = Path.Combine(
-            FileSystem.AppDataDirectory,
-            "Music"
-        );
-        
-        Directory.CreateDirectory(_musicFolder);
-        Debug.WriteLine($"   Music folder: {_musicFolder}");
+        _appData = appData;
+        _externalMusicService = externalMusicService;
     }
-    
-    public string MusicFolder => _musicFolder;
 
-    public async Task LoadSongsAsync()
+    public async Task<List<Song>> LoadSongsAsync()
     {
-        Songs.Clear();
+        return await _appData.GetSongsAsync();
+    }
 
-        var files = Directory.GetFiles(
-            _musicFolder, 
-            "*.mp3", 
-            SearchOption.AllDirectories);
-
-        foreach (var filePath in files) 
+    public async Task<bool> DeleteSongAsync(Song song)
+    {
+        try
         {
-            try
+            if (song.SourceType == SongSourceType.LocalCopy)
             {
-                var file = TagLib.File.Create(filePath);
-                var song = new Song
+                if (!string.IsNullOrWhiteSpace(song.FilePath) &&
+                    File.Exists(song.FilePath))
                 {
-                    FilePath = filePath,
-                    Title = file.Tag.Title ?? Path.GetFileNameWithoutExtension(filePath),
-                    Artist = string.Join(", ", file.Tag.Performers) ?? "",
-                    Album = file.Tag.Album ?? "",
-                    Duration = file.Properties.Duration,
-                };
-
-                Songs.Add(song);
+                    File.Delete(song.FilePath);
+                }
             }
-            catch (Exception ex)
+
+            await _appData.DeleteSongAsync(song);
+
+            if (song.SourceType == SongSourceType.ExternalFile &&
+                !string.IsNullOrWhiteSpace(song.ExternalReference))
             {
-                System.Diagnostics.Debug.WriteLine(
-                $"Не вдалося прочитати файл: {filePath}");
-
-                System.Diagnostics.Debug.WriteLine(
-                    $"Помилка: {ex.Message}");
+                await _externalMusicService.ReleaseAccessAsync(
+                    song.ExternalReference);
             }
+
+            return true;
         }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(
+                $"Помилка видалення {song.Title}: {ex.Message}");
 
-        await Task.CompletedTask;
-        
+            return false;
+        }
     }
-
 }

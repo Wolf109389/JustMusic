@@ -9,11 +9,12 @@
              xmlns:models="clr-namespace:JustMusic.Models">
 
     <Grid Padding="12,0">
-        <!-- InputTransparent="{Binding IsAddMusicMenuVisible}"> -->
         <toolkit:MediaElement x:Name="AudioPlayer"
-                              ShouldShowPlaybackControls="True"
-                              IsVisible="False" 
-                              ShouldAutoPlay="True" />
+                              ShouldAutoPlay="True" 
+                              MediaEnded="AudioPlayer_MediaEnded"
+                              MediaOpened="AudioPlayer_MediaOpened"
+                              StateChanged="AudioPlayer_StateChanged"
+                              ShouldShowPlaybackControls="True"/>
 
         <CollectionView
                 Grid.Column="0" Grid.Row="0"
@@ -72,7 +73,7 @@
 
                                                 <DataTrigger
                                                         TargetType="Button"
-                                                        Binding="{Binding isPlaying}"
+                                                        Binding="{Binding IsPlaying}"
                                                         Value="True">
 
                                                     <Setter Property="Text" Value="⏸" />
@@ -81,7 +82,7 @@
 
                                                 <DataTrigger
                                                     TargetType="Button"
-                                                    Binding="{Binding isPlaying}"
+                                                    Binding="{Binding IsPlaying}"
                                                     Value="False">
 
                                                     <Setter Property="Text" Value="▶" />
@@ -110,7 +111,12 @@
 
                                 <Button Grid.Column="2" Grid.RowSpan="2" 
                                     WidthRequest="20" MinimumWidthRequest="0"
-                                    Background="Transparent" />
+                                    Background="Transparent"
+                                        
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:PlayListViewModel}},
+                                              Path=DeleteSongCommand}"
+
+                                    CommandParameter="{Binding}"/>
 
                             </Grid>
                         </Border>
@@ -172,7 +178,7 @@
                     <Button Grid.Row="1" Grid.Column="1"
                         WidthRequest="44" HeightRequest="44"
                         VerticalOptions="Center" 
-                        IsEnabled="False"/>
+                        Command="{Binding AddExternalFilesCommand}"/>
 
                     <Label Grid.Row="2" Grid.Column="0"
                        Text="Третій текст" TextColor="White"
